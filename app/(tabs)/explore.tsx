@@ -1,5 +1,6 @@
+import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, TouchableOpacity } from 'react-native';
 
 import { Collapsible } from '@/components/ui/collapsible';
 import { ExternalLink } from '@/components/external-link';
@@ -7,9 +8,18 @@ import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import { Fonts, AccentOrange } from '@/constants/theme';
+import { useAuth } from '@/contexts/auth-context';
 
 export default function TabTwoScreen() {
+  const { logout, user } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace('/(auth)/login');
+  };
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
@@ -30,6 +40,11 @@ export default function TabTwoScreen() {
           Explore
         </ThemedText>
       </ThemedView>
+      {user ? (
+        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+          <ThemedText style={styles.logoutText}>Log out</ThemedText>
+        </TouchableOpacity>
+      ) : null}
       <ThemedText>This app includes example code to help you get started.</ThemedText>
       <Collapsible title="File-based routing">
         <ThemedText>
@@ -108,5 +123,18 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     gap: 8,
+  },
+  logoutBtn: {
+    marginBottom: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    alignSelf: 'flex-start',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: AccentOrange,
+  },
+  logoutText: {
+    color: AccentOrange,
+    fontWeight: '600',
   },
 });
